@@ -70,8 +70,6 @@ If protoc is in your path simply `cd` into the `Proto folder` and run:
 C:\Path\to\AERA_Protobuf> protoc -I=. --cpp_out=. tcp_data_message.proto
 ```
 
-After recompiling the .proto file you must add the #ifdef ENABLE_PROTOBUF statement to the generated .pp.cc file in the same way as before.
-
 ## Add created libraries to Webots
 Once everything is installed you need to add the created dlls to your project. For this simply copy-paste `libprotobuf.dll` and `libprotobuf-lite.dll` from `C:\Path\to\vcpkg\installed\x86-windows\bin` to `C:\Path\to\Webots\controllers\folder`. Now everything should be set up for running AERA with a TCP connection.
 
@@ -81,5 +79,5 @@ Vcpkg should take care of copy pasting the generated dlls to AERA.
 
 However, if this is not the case, do the same as above, copy-pasting the aforementioned dlls to the generated AERA Release folder. Additionally, copy-paste `libprotobufd.dll` and `libprotobuf-lited.dll` from `C:\Path\to\vcpkg\installed\x86-windows\debug\bin` to `C:\Path\to\replicode\Debug`. Since different dlls are used for Release/ Debug configuration.
 
-## Enable protobuf in AERA
-If you want to use the tcp-connection with AERA you have to enable it by setting the ENABLE_PROTOBUF flag in the AERA project properties. For this right-click on the AERA project (in the solution view on the left), select Properties -> C/C++ -> Preprocessor. There in the first line (Preprocessor Definitions) add a new entry called ENABLE_PROTOBUF.
+## Build the TCP I/O device in AERA
+In the AERA solution, the `tcp_io_device` project builds `tcp_io_device.dll` from these files. AERA loads it only when `settings.xml` sets `io_device="tcp_io_device"`, so AERA can run with other I/O devices without the protobuf DLLs.

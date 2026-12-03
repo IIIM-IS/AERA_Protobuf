@@ -53,8 +53,6 @@
 //_/_/ 
 //_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/
 
-#ifdef ENABLE_PROTOBUF
-
 #if !defined(_WIN32)
 #include <errno.h>
 #include <unistd.h>
@@ -125,7 +123,9 @@ namespace tcp_io_device {
     // Set state to STOPPED triggers end of while loop in the backgroundHandler.
     // Wait for the background thread to join and close the socket, if necessary
     state_ = STOPPED;
-    tcp_background_thread_->join();
+    // There is no background thread if start() was never called, such as when initTCP() fails.
+    if (tcp_background_thread_)
+      tcp_background_thread_->join();
     if (isValidSocket(tcp_socket_)) {
 #if defined(_WIN32)
       int err = shutdown(tcp_socket_, SD_BOTH);
@@ -581,5 +581,3 @@ namespace tcp_io_device {
     {TCPMessage_Type_STOP, "STOP"} };
 
 } // namespace tcp_io_device
-
-#endif
