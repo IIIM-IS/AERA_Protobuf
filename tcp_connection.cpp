@@ -65,6 +65,7 @@
 #include <poll.h>
 #endif
 
+#include <vector>
 #include "tcp_connection.h"
 
 /**
@@ -438,8 +439,7 @@ namespace tcp_io_device {
     uint64_t len_res = 0;
 
     // First read the length of the message to expect (8 byte uint64_t)
-    std::string tcp_msg_len_recv_buf;
-    tcp_msg_len_recv_buf.reserve(msg_length_buf_size_);
+    std::vector<char> tcp_msg_len_recv_buf(msg_length_buf_size_);
     // To ensure split message is read correctly
     while (len_res < msg_length_buf_size_) {
       received_bytes = recv(tcp_socket_, &(tcp_msg_len_recv_buf[len_res]), msg_length_buf_size_ - len_res, 0);
@@ -478,7 +478,7 @@ namespace tcp_io_device {
     received_bytes = 0;
     len_res = 0;
     // Read as many packages as needed to fill the message buffer. Ensures split messages are received correctly.
-    char* buf = new char[msg_len]();
+    std::vector<char> buf(msg_len);
     while (len_res < msg_len) {
       received_bytes = recv(tcp_socket_, &buf[len_res], msg_len - len_res, 0);
       if (received_bytes > 0) {
@@ -495,12 +495,10 @@ namespace tcp_io_device {
 
     // Parse the byte-stream into a TCPMessage
     std::unique_ptr<TCPMessage> msg = std::make_unique<TCPMessage>();
-    if (!msg->ParseFromArray(buf, msg_len)) {
+    if (!msg->ParseFromArray(buf.data(), msg_len)) {
       std::cout << "ERROR: Parsing Message from String failed" << std::endl;
       return NULL;
     }
-
-    delete[] buf;
 
     return msg;
   }
